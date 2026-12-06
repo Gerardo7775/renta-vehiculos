@@ -55,6 +55,12 @@ export class VehiculoService {
       .pipe(catchError((error) => this.manejarError(error)));
   }
 
+  reparar(id: number): Observable<Vehiculo> {
+    return this.http
+      .patch<Vehiculo>(`${this.baseUrl}/${id}/reparar`, {})
+      .pipe(catchError((error) => this.manejarError(error)));
+  }
+
   private manejarError(error: HttpErrorResponse): Observable<never> {
     let mensaje = 'Ocurrió un error inesperado.';
 

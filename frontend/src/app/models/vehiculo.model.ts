@@ -8,6 +8,8 @@ export interface VehiculoBase {
   anio: number;
   tarifaDiaria: number;
   disponible: boolean;
+  danado?: boolean;
+  notasDano?: string | null;
 }
 
 export interface Automovil extends VehiculoBase {

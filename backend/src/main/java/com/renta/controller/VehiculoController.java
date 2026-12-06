@@ -2,6 +2,7 @@ package com.renta.controller;
 
 import com.renta.interfaces.IRepositorio;
 import com.renta.model.Vehiculo;
+import com.renta.repository.VehiculoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -97,10 +99,27 @@ public class VehiculoController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Object> eliminar(@PathVariable int id) {
-        if (!repositorio.eliminar(id)) {
-            return error(HttpStatus.NOT_FOUND, "Vehículo no encontrado para eliminar.");
+        try {
+            if (!repositorio.eliminar(id)) {
+                return error(HttpStatus.NOT_FOUND, "Vehículo no encontrado para eliminar.");
+            }
+            return ResponseEntity.ok(Map.of("mensaje", "Vehículo eliminado correctamente."));
+        } catch (IllegalArgumentException e) {
+            return error(HttpStatus.BAD_REQUEST, e.getMessage());
         }
-        return ResponseEntity.ok(Map.of("mensaje", "Vehículo eliminado correctamente."));
+    }
+
+    /** Marca un vehículo dañado / en taller como reparado y disponible nuevamente. */
+    @PatchMapping("/{id}/reparar")
+    public ResponseEntity<Object> reparar(@PathVariable int id) {
+        Vehiculo v = repositorio.obtenerPorId(id);
+        if (v == null) {
+            return error(HttpStatus.NOT_FOUND, "Vehículo no encontrado.");
+        }
+        if (repositorio instanceof VehiculoRepository repoConcreto) {
+            repoConcreto.actualizarEstadoDano(id, false, null, true);
+        }
+        return ResponseEntity.ok(repositorio.obtenerPorId(id));
     }
 
     /** Cotizador: demuestra sobreescritura (por subclase) y sobrecarga (con/sin descuento). */

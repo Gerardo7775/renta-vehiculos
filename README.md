@@ -1,6 +1,14 @@
 # Sistema de Renta de Vehículos
 
-Proyecto Final de **Programación Orientada a Objetos en Java**. Expone una API REST en Spring Boot con persistencia en SQLite (JDBC puro) y un frontend en Angular.
+Proyecto Final de **Programación Orientada a Objetos en Java**. Expone una API REST en Spring Boot con persistencia relacional en SQLite (JDBC puro) y un frontend reactivo en Angular.
+
+## Características principales
+
+- **Flota polimórfica (`Vehiculo` -> `Automovil`, `Motocicleta`):** CRUD completo, cálculo polimórfico de tarifas por sobreescritura (`@Override`) y sobrecarga con descuentos, además de control de daños (`En taller` o `Disponible con aviso de daño`) y reparación manual.
+- **Gestión de Usuarios y Crédito (`/usuarios`):** Registro de clientes con saldo para pago de contado, línea de crédito financiada (3, 6 o 12 meses al 10% anual), recarga de saldo y bloqueo automático por sanciones pendientes.
+- **Ofertas Promocionales (`/ofertas`):** Catálogo de cupones de descuento (1%–50%) con validación de vigencia y mínimo de días contratados (`BIENVENIDO10` y `SEMANA20` precargadas).
+- **Rentas, Historial y Daños (`/rentas`):** Simulación en tiempo real antes de contratar, historial filtrable por cliente y módulo para reportar daños por severidad (`LEVE`, `MODERADO`, `GRAVE`) aplicando multa al usuario responsable.
+- **Simulador de Días (Reloj del Sistema):** Control global para avanzar `N` días simulados; finaliza automáticamente las rentas vencidas y libera los vehículos reservados.
 
 ## Estructura del proyecto
 
@@ -8,41 +16,34 @@ Proyecto Final de **Programación Orientada a Objetos en Java**. Expone una API 
 renta-vehiculos/
 ├── backend/                  # API REST en Java 17 + Spring Boot + SQLite JDBC
 │   ├── pom.xml
-│   ├── renta_vehiculos.db    # Base de datos SQLite generada
+│   ├── renta_vehiculos.db    # Base de datos SQLite con datos persistidos
 │   └── src/main/java/com/renta/
 │       ├── RentaApplication.java
 │       ├── interfaces/IRepositorio.java
-│       ├── model/{Vehiculo, Automovil, Motocicleta}.java
-│       ├── repository/VehiculoRepository.java
-│       └── controller/{VehiculoController, GlobalExceptionHandler}.java
-└── frontend/                 # Aplicación web en Angular (consumo via HttpClient)
+│       ├── model/{Vehiculo, Automovil, Motocicleta, Usuario, Oferta, Renta}.java
+│       ├── repository/{Vehiculo, Usuario, Oferta, Renta, Simulacion}Repository.java
+│       ├── service/RentaService.java
+│       └── controller/{Vehiculo, Usuario, Oferta, Renta, Simulacion, GlobalExceptionHandler}.java
+└── frontend/                 # Aplicación web en Angular Standalone (HttpClient)
 ```
 
-## Cómo ejecutar el Backend
+## Ejecución local
 
-Requisitos: **JDK 17** (no requiere Maven instalado, incluye Maven Wrapper).
-
+### 1. Backend (Puerto 8080)
+Requisitos: **JDK 17** (incluye Maven Wrapper).
 ```powershell
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080/api/vehiculos`.
+### 2. Frontend (Puerto 4200)
+```powershell
+cd frontend
+npm install
+npm start
+```
 
-## Endpoints principales
-
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/vehiculos` | Lista todos los vehículos |
-| `GET` | `/api/vehiculos/disponibles` | Lista solo los vehículos disponibles |
-| `GET` | `/api/vehiculos/{id}` | Obtiene un vehículo por ID |
-| `POST` | `/api/vehiculos` | Crea un vehículo (`tipo`: `AUTOMOVIL` o `MOTOCICLETA`) |
-| `PUT` | `/api/vehiculos/{id}` | Actualiza un vehículo existente |
-| `DELETE` | `/api/vehiculos/{id}` | Elimina un vehículo por ID |
-| `GET` | `/api/vehiculos/{id}/cotizar?dias=N&descuento=D` | Calcula el costo de renta (polimorfismo y sobrecarga) |
-
-## Pruebas automatizadas
-
+### 3. Pruebas automatizadas
 ```powershell
 cd backend
 .\mvnw.cmd test

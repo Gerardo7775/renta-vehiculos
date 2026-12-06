@@ -1,9 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Cotizacion, Vehiculo } from '../../models/vehiculo.model';
 import { NotificacionService } from '../../services/notificacion.service';
+import { OperacionesService } from '../../services/operaciones.service';
 import { VehiculoService } from '../../services/vehiculo.service';
 
 interface Atributo {
@@ -19,8 +20,19 @@ interface Atributo {
 })
 export class VehiculoListComponent implements OnInit {
   private readonly vehiculoService = inject(VehiculoService);
+  private readonly operaciones = inject(OperacionesService);
   private readonly notificaciones = inject(NotificacionService);
   private readonly fb = inject(FormBuilder);
+
+  readonly reparandoId = signal<number | null>(null);
+
+  constructor() {
+    effect(() => {
+      if (this.operaciones.versionReloj() > 0) {
+        this.cargar();
+      }
+    });
+  }
 
   readonly vehiculos = signal<Vehiculo[]>([]);
   readonly cargando = signal(false);
@@ -158,5 +170,23 @@ export class VehiculoListComponent implements OnInit {
   mostrarErrorCotizacion(campo: 'dias' | 'descuento'): boolean {
     const control = this.cotizacionForm.controls[campo];
     return control.invalid && (control.touched || control.dirty);
+  }
+
+  repararVehiculo(vehiculo: Vehiculo): void {
+    if (vehiculo.id == null || this.reparandoId() != null) {
+      return;
+    }
+    this.reparandoId.set(vehiculo.id);
+    this.vehiculoService.reparar(vehiculo.id).subscribe({
+      next: () => {
+        this.reparandoId.set(null);
+        this.notificaciones.mostrarExito('Vehículo marcado como reparado y disponible.');
+        this.cargar();
+      },
+      error: (err: Error) => {
+        this.reparandoId.set(null);
+        this.notificaciones.mostrarError(err.message);
+      },
+    });
   }
 }

@@ -3,15 +3,47 @@
     <span class="brand-mark">RV</span>
     <div class="brand-text">
       <h1>Renta de Vehículos</h1>
-      <p>Gestión de inventario y cotización</p>
+      <p>Flota · Crédito · Simulador de días y sanciones</p>
     </div>
   </div>
 
-  <nav class="app-nav">
+  <nav class="app-nav" aria-label="Navegación principal">
     <a routerLink="/vehiculos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: false }">
       Vehículos
     </a>
+    <a routerLink="/rentas" routerLinkActive="activo">Rentas e Historial</a>
+    <a routerLink="/usuarios" routerLinkActive="activo">Usuarios</a>
+    <a routerLink="/ofertas" routerLinkActive="activo">Ofertas</a>
   </nav>
+
+  <div class="reloj-bar" aria-label="Simulador de días">
+    <span class="reloj-dia tabular">Día #{{ diaActual() }}</span>
+    <button
+      type="button"
+      class="reloj-btn"
+      [disabled]="avanzando()"
+      title="Avanzar 1 día simulado"
+      (click)="avanzar(1)"
+    >
+      +1d
+    </button>
+    <input
+      type="number"
+      class="reloj-input tabular"
+      min="1"
+      max="365"
+      [(ngModel)]="diasPersonalizados"
+      aria-label="Días a avanzar"
+    />
+    <button
+      type="button"
+      class="reloj-btn reloj-btn-acento"
+      [disabled]="avanzando()"
+      (click)="avanzar(diasPersonalizados)"
+    >
+      {{ avanzando() ? '…' : 'Avanzar' }}
+    </button>
+  </div>
 </header>
 
 <main class="app-main">

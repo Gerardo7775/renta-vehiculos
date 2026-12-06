@@ -246,7 +246,8 @@
 
 .card-actions {
   display: flex;
-  gap: 0.45rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin-top: auto;
   padding-top: 0.4rem;
 }

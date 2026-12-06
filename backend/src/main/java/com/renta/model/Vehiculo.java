@@ -30,6 +30,8 @@ public abstract class Vehiculo {
     private int anio;
     private double tarifaDiaria;
     private boolean disponible;
+    private boolean danado;
+    private String notasDano;
 
     // ---------- Constructores sobrecargados ----------
 
@@ -139,5 +141,21 @@ public abstract class Vehiculo {
 
     public void setDisponible(boolean disponible) {
         this.disponible = disponible;
+    }
+
+    public boolean isDanado() {
+        return danado;
+    }
+
+    public void setDanado(boolean danado) {
+        this.danado = danado;
+    }
+
+    public String getNotasDano() {
+        return notasDano;
+    }
+
+    public void setNotasDano(String notasDano) {
+        this.notasDano = (notasDano == null || notasDano.trim().isEmpty()) ? null : notasDano.trim();
     }
 }
