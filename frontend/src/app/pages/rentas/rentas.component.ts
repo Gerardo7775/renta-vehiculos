@@ -46,78 +46,82 @@ import { VehiculoService } from '../../services/vehiculo.service';
           </div>
         }
 
-        <form [formGroup]="rentaForm" (ngSubmit)="contratar()" class="renta-grid">
-          <label class="ui-field">
-            <span>¿Quién renta? (Cliente)</span>
-            <select formControlName="usuarioId" (change)="alCambiarCliente()">
-              <option [ngValue]="0">-- Selecciona cliente --</option>
-              @for (u of usuarios(); track u.id) {
-                <option [ngValue]="u.id">
-                  {{ u.nombre }} · Saldo:
-                  {{ u.saldoCredito | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
-                  {{ u.sancionado ? '⛔ Sancionado' : '' }}
-                </option>
-              }
-            </select>
-          </label>
-
-          <label class="ui-field">
-            <span>¿Qué vehículo se lleva?</span>
-            <select formControlName="vehiculoId" (change)="actualizarSimulacion()">
-              <option [ngValue]="0">-- Selecciona vehículo disponible --</option>
-              @for (v of vehiculosDisponibles(); track v.id) {
-                <option [ngValue]="v.id">
-                  {{ v.marca }} {{ v.modelo }} ·
-                  {{ v.tarifaDiaria | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}/día
-                  {{ v.danado ? '(Con detalle estético)' : '' }}
-                </option>
-              }
-            </select>
-          </label>
-
-          <label class="ui-field">
-            <span>¿Por cuántos días?</span>
-            <input
-              type="number"
-              formControlName="dias"
-              min="1"
-              max="90"
-              (input)="actualizarSimulacion()"
-            />
-          </label>
-
-          <label class="ui-field">
-            <span>Cupón de descuento (opcional)</span>
-            <select formControlName="ofertaCodigo" (change)="actualizarSimulacion()">
-              <option value="">Sin cupón</option>
-              @for (o of ofertasActivas(); track o.id) {
-                <option [value]="o.codigo">
-                  {{ o.codigo }} (-{{ o.porcentajeDescuento }}% · mín. {{ o.diasMinimos }} día{{
-                    o.diasMinimos > 1 ? 's' : ''
-                  }})
-                </option>
-              }
-            </select>
-          </label>
-
-          <label class="ui-field">
-            <span>¿Cómo desea pagar?</span>
-            <select formControlName="modalidadPago" (change)="actualizarSimulacion()">
-              <option value="CONTADO">De contado (usa su saldo)</option>
-              <option value="CREDITO">A crédito en mensualidades (+10% anual)</option>
-            </select>
-          </label>
-
-          @if (rentaForm.controls.modalidadPago.value === 'CREDITO') {
+        <form [formGroup]="rentaForm" (ngSubmit)="contratar()" class="renta-layout">
+          <div class="fila-principal">
             <label class="ui-field">
-              <span>Mensualidades</span>
-              <select formControlName="plazosMeses" (change)="actualizarSimulacion()">
-                <option [ngValue]="3">3 meses</option>
-                <option [ngValue]="6">6 meses</option>
-                <option [ngValue]="12">12 meses</option>
+              <span>¿Quién renta? (Cliente)</span>
+              <select formControlName="usuarioId" (change)="alCambiarCliente()">
+                <option [ngValue]="0">-- Selecciona cliente --</option>
+                @for (u of usuarios(); track u.id) {
+                  <option [ngValue]="u.id">
+                    {{ u.nombre }} — Saldo:
+                    {{ u.saldoCredito | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                    {{ u.sancionado ? '⛔ Sancionado' : '' }}
+                  </option>
+                }
               </select>
             </label>
-          }
+
+            <label class="ui-field">
+              <span>¿Qué vehículo se lleva?</span>
+              <select formControlName="vehiculoId" (change)="actualizarSimulacion()">
+                <option [ngValue]="0">-- Selecciona vehículo disponible --</option>
+                @for (v of vehiculosDisponibles(); track v.id) {
+                  <option [ngValue]="v.id">
+                    {{ v.marca }} {{ v.modelo }} —
+                    {{ v.tarifaDiaria | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}/día
+                    {{ v.danado ? '· Con daño estético' : '' }}
+                  </option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="fila-opciones">
+            <label class="ui-field campo-dias">
+              <span>¿Cuántos días?</span>
+              <input
+                type="number"
+                formControlName="dias"
+                min="1"
+                max="90"
+                (input)="actualizarSimulacion()"
+              />
+            </label>
+
+            <label class="ui-field">
+              <span>Cupón de descuento (opcional)</span>
+              <select formControlName="ofertaCodigo" (change)="actualizarSimulacion()">
+                <option value="">Sin cupón</option>
+                @for (o of ofertasActivas(); track o.id) {
+                  <option [value]="o.codigo">
+                    {{ o.codigo }} (-{{ o.porcentajeDescuento }}% · mín. {{ o.diasMinimos }} día{{
+                      o.diasMinimos > 1 ? 's' : ''
+                    }})
+                  </option>
+                }
+              </select>
+            </label>
+
+            <label class="ui-field">
+              <span>¿Cómo desea pagar?</span>
+              <select formControlName="modalidadPago" (change)="actualizarSimulacion()">
+                <option value="CONTADO">De contado (usa su saldo)</option>
+                <option value="CREDITO">A crédito en mensualidades (+10% anual)</option>
+              </select>
+            </label>
+
+            @if (rentaForm.controls.modalidadPago.value === 'CREDITO') {
+              <label class="ui-field campo-plazo">
+                <span>Mensualidades</span>
+                <select formControlName="plazosMeses" (change)="actualizarSimulacion()">
+                  <option [ngValue]="3">3 meses</option>
+                  <option [ngValue]="6">6 meses</option>
+                  <option [ngValue]="12">12 meses</option>
+                </select>
+              </label>
+            }
+          </div>
         </form>
 
         @if (clienteSeleccionadoSancionado(); as sancionado) {
@@ -378,10 +382,27 @@ import { VehiculoService } from '../../services/vehiculo.service';
       color: var(--peligro-texto);
       font-weight: 700;
     }
-    .renta-grid {
+    .renta-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .fila-principal {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.85rem;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 0.9rem;
+    }
+    .fila-opciones {
+      display: grid;
+      grid-template-columns: 150px repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+      align-items: end;
+    }
+    @media (max-width: 680px) {
+      .fila-principal,
+      .fila-opciones {
+        grid-template-columns: 1fr;
+      }
     }
     .barra-confirmacion {
       display: flex;

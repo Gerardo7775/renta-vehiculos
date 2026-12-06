@@ -222,6 +222,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+  min-width: 0;
 }
 
 .ui-field > span {
@@ -233,6 +234,8 @@ textarea {
 .ui-field input,
 .ui-field select,
 .ui-field textarea {
+  width: 100%;
+  min-width: 0;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--borde);
   border-radius: 0.55rem;
