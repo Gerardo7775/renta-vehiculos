@@ -1,5 +1,5 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
@@ -22,55 +22,61 @@ import { VehiculoService } from '../../services/vehiculo.service';
     <section class="ui-page">
       <header class="ui-header">
         <div>
-          <h2>Rentas, Crédito e Historial</h2>
+          <h2>Rentar Vehículo e Historial</h2>
           <p class="ui-sub">
-            Contrata rentas al contado o a crédito, aplica cupones y gestiona devoluciones o daños.
+            Elige cliente y vehículo: el total se calcula solo. Al rentar, el vehículo queda ocupado hasta que avances los días arriba.
           </p>
         </div>
       </header>
 
-      <!-- Panel de contratación y simulador de crédito -->
+      <!-- Formulario claro de renta -->
       <div class="ui-card panel-renta">
-        <h3>Nueva renta</h3>
+        <h3>1. Registrar nueva renta</h3>
 
         @if (usuarios().length === 0) {
           <div class="aviso-inline">
-            Primero registra al menos un cliente en
-            <a routerLink="/usuarios">Usuarios</a>.
+            Aún no hay clientes registrados. Primero crea uno en
+            <a routerLink="/usuarios">Clientes</a>.
+          </div>
+        } @else if (vehiculosDisponibles().length === 0) {
+          <div class="aviso-inline">
+            Todos los vehículos están rentados o en taller. Usa el botón
+            <strong>Avanzar</strong> en la barra superior para terminar rentas activas o revisa
+            <a routerLink="/vehiculos">Vehículos</a>.
           </div>
         }
 
         <form [formGroup]="rentaForm" (ngSubmit)="contratar()" class="renta-grid">
           <label class="ui-field">
-            <span>Cliente</span>
-            <select formControlName="usuarioId">
-              <option [ngValue]="0">-- Selecciona usuario --</option>
+            <span>¿Quién renta? (Cliente)</span>
+            <select formControlName="usuarioId" (change)="alCambiarCliente()">
+              <option [ngValue]="0">-- Selecciona cliente --</option>
               @for (u of usuarios(); track u.id) {
                 <option [ngValue]="u.id">
                   {{ u.nombre }} · Saldo:
                   {{ u.saldoCredito | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}
-                  {{ u.sancionado ? '(SANCIONADO)' : '' }}
+                  {{ u.sancionado ? '⛔ Sancionado' : '' }}
                 </option>
               }
             </select>
           </label>
 
           <label class="ui-field">
-            <span>Vehículo disponible</span>
+            <span>¿Qué vehículo se lleva?</span>
             <select formControlName="vehiculoId" (change)="actualizarSimulacion()">
-              <option [ngValue]="0">-- Selecciona vehículo --</option>
+              <option [ngValue]="0">-- Selecciona vehículo disponible --</option>
               @for (v of vehiculosDisponibles(); track v.id) {
                 <option [ngValue]="v.id">
-                  {{ v.marca }} {{ v.modelo }} ({{ v.tipo }}) ·
+                  {{ v.marca }} {{ v.modelo }} ·
                   {{ v.tarifaDiaria | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}/día
-                  {{ v.danado ? '⚠ Con daño previo' : '' }}
+                  {{ v.danado ? '(Con detalle estético)' : '' }}
                 </option>
               }
             </select>
           </label>
 
           <label class="ui-field">
-            <span>Días de renta</span>
+            <span>¿Por cuántos días?</span>
             <input
               type="number"
               formControlName="dias"
@@ -81,28 +87,30 @@ import { VehiculoService } from '../../services/vehiculo.service';
           </label>
 
           <label class="ui-field">
-            <span>Oferta / cupón</span>
+            <span>Cupón de descuento (opcional)</span>
             <select formControlName="ofertaCodigo" (change)="actualizarSimulacion()">
               <option value="">Sin cupón</option>
               @for (o of ofertasActivas(); track o.id) {
                 <option [value]="o.codigo">
-                  {{ o.codigo }} (-{{ o.porcentajeDescuento }}%, mín. {{ o.diasMinimos }}d)
+                  {{ o.codigo }} (-{{ o.porcentajeDescuento }}% · mín. {{ o.diasMinimos }} día{{
+                    o.diasMinimos > 1 ? 's' : ''
+                  }})
                 </option>
               }
             </select>
           </label>
 
           <label class="ui-field">
-            <span>Modalidad de pago</span>
+            <span>¿Cómo desea pagar?</span>
             <select formControlName="modalidadPago" (change)="actualizarSimulacion()">
-              <option value="CONTADO">Contado (descuenta de saldo)</option>
-              <option value="CREDITO">Crédito financiado (10% anual)</option>
+              <option value="CONTADO">De contado (usa su saldo)</option>
+              <option value="CREDITO">A crédito en mensualidades (+10% anual)</option>
             </select>
           </label>
 
           @if (rentaForm.controls.modalidadPago.value === 'CREDITO') {
             <label class="ui-field">
-              <span>Plazo en meses</span>
+              <span>Mensualidades</span>
               <select formControlName="plazosMeses" (change)="actualizarSimulacion()">
                 <option [ngValue]="3">3 meses</option>
                 <option [ngValue]="6">6 meses</option>
@@ -110,57 +118,81 @@ import { VehiculoService } from '../../services/vehiculo.service';
               </select>
             </label>
           }
-
-          <div class="acciones-form">
-            <button
-              type="button"
-              class="ui-btn ui-btn-secondary"
-              (click)="actualizarSimulacion(true)"
-            >
-              Simular plan
-            </button>
-            <button type="submit" class="ui-btn ui-btn-primary" [disabled]="contratando()">
-              {{ contratando() ? 'Procesando…' : 'Confirmar renta' }}
-            </button>
-          </div>
         </form>
 
-        @if (simulacion(); as sim) {
-          <div class="resumen-sim tabular">
-            <div>
-              <span>Subtotal (con desc. {{ sim.descuentoAplicado }}%)</span>
-              <strong>{{ sim.costoBase | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
-            </div>
-            <div>
-              <span>Interés financiamiento</span>
-              <strong>{{ sim.interesAplicado | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
-            </div>
-            <div>
-              <span>Total a cubrir</span>
-              <strong>{{ sim.totalConInteres | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
-            </div>
-            <div>
-              <span>
-                {{
-                  sim.modalidadPago === 'CREDITO'
-                    ? 'Mensualidad (' + sim.plazosMeses + ' pagos)'
-                    : 'Pago único contado'
-                }}
-              </span>
-              <strong class="destacado">
-                {{ sim.cuotaMensual | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
-              </strong>
-            </div>
+        @if (clienteSeleccionadoSancionado(); as sancionado) {
+          <div class="alerta-bloqueo">
+            <strong>{{ sancionado.nombre }} no puede rentar porque está sancionado.</strong>
+            <span>
+              Multa pendiente:
+              {{ sancionado.multaPendiente | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} ({{
+                sancionado.motivoSancion
+              }}). Ve a <a routerLink="/usuarios">Clientes</a> para liquidarla.
+            </span>
           </div>
         }
+
+        @if (avisoCupon()) {
+          <div class="aviso-inline">{{ avisoCupon() }}</div>
+        }
+
+        <!-- Resumen automático + único botón de confirmar -->
+        <div class="barra-confirmacion">
+          @if (simulacion(); as sim) {
+            <div class="resumen-sim tabular">
+              <div>
+                <span>Costo renta ({{ sim.dias }}d)</span>
+                <strong>{{ sim.costoBase | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
+                @if (sim.descuentoAplicado > 0) {
+                  <small class="verde">Incluye -{{ sim.descuentoAplicado }}% de cupón</small>
+                }
+              </div>
+              @if (sim.modalidadPago === 'CREDITO') {
+                <div>
+                  <span>Total con interés</span>
+                  <strong>
+                    {{ sim.totalConInteres | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                  </strong>
+                </div>
+                <div>
+                  <span>Pagará {{ sim.plazosMeses }} meses de</span>
+                  <strong class="destacado">
+                    {{ sim.cuotaMensual | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                  </strong>
+                </div>
+              } @else {
+                <div>
+                  <span>Total a descontar de su saldo</span>
+                  <strong class="destacado">
+                    {{ sim.costoBase | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                  </strong>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="texto-guia">Selecciona un vehículo y días válidos para ver el total.</p>
+          }
+
+          <button
+            type="button"
+            class="ui-btn ui-btn-primary btn-grande"
+            [disabled]="contratando() || !simulacion() || !!clienteSeleccionadoSancionado()"
+            (click)="contratar()"
+          >
+            {{ contratando() ? 'Registrando…' : 'Confirmar renta' }}
+          </button>
+        </div>
       </div>
 
-      <!-- Historial y filtros -->
+      <!-- Historial de rentas -->
       <div class="historial-top">
-        <h3>Historial de rentas</h3>
+        <div>
+          <h3>2. Historial de rentas</h3>
+          <p class="ui-sub">Aquí puedes ver las rentas activas, las terminadas o reportar si entregaron un vehículo dañado.</p>
+        </div>
         <div class="filtros">
           <select [(ngModel)]="filtroUsuarioId" (change)="cargarRentas()" aria-label="Filtrar por cliente">
-            <option [ngValue]="0">Todos los clientes</option>
+            <option [ngValue]="0">Ver todos los clientes</option>
             @for (u of usuarios(); track u.id) {
               <option [ngValue]="u.id">{{ u.nombre }}</option>
             }
@@ -172,14 +204,16 @@ import { VehiculoService } from '../../services/vehiculo.service';
         <div class="ui-empty">Cargando historial…</div>
       } @else if (rentas().length === 0) {
         <div class="ui-empty">
-          <p>Aún no hay rentas registradas para este filtro.</p>
+          <p>Todavía no hay rentas registradas.</p>
         </div>
       } @else {
         <div class="ui-grid">
           @for (r of rentas(); track r.id) {
             <article class="ui-card">
               <div class="fila-top">
-                <span class="folio tabular">Renta #{{ r.id }} · Día {{ r.diaInicio }} → {{ r.diaFin }}</span>
+                <span class="folio tabular">
+                  Renta #{{ r.id }} · Del Día {{ r.diaInicio }} al Día {{ r.diaFin }}
+                </span>
                 <span
                   class="ui-chip"
                   [class.ui-chip-info]="r.estado === 'ACTIVA'"
@@ -193,14 +227,22 @@ import { VehiculoService } from '../../services/vehiculo.service';
               <h4 class="vehiculo-titulo">{{ r.vehiculoResumen }}</h4>
               <p class="cliente-sub">Cliente: <strong>{{ r.usuarioNombre }}</strong></p>
 
+              @if (r.estado === 'ACTIVA') {
+                <div class="nota-tiempo tabular">
+                  Vehículo ocupado: faltan
+                  <strong>{{ diasRestantes(r) }} día(s)</strong> para que se libere solo (usa
+                  <strong>Avanzar</strong> arriba).
+                </div>
+              }
+
               <div class="detalles-pago tabular">
                 <div>
-                  <span>Pago ({{ r.modalidadPago }})</span>
+                  <span>Total ({{ r.modalidadPago === 'CREDITO' ? 'Crédito' : 'Contado' }})</span>
                   <strong>{{ r.totalConInteres | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
                 </div>
                 <div>
                   <span>
-                    {{ r.modalidadPago === 'CREDITO' ? r.plazosMeses + ' meses de' : 'Días rentados' }}
+                    {{ r.modalidadPago === 'CREDITO' ? r.plazosMeses + ' pagos de' : 'Duración' }}
                   </span>
                   <strong>
                     @if (r.modalidadPago === 'CREDITO') {
@@ -214,14 +256,14 @@ import { VehiculoService } from '../../services/vehiculo.service';
 
               @if (r.ofertaCodigo) {
                 <small class="cupon-tag">
-                  Cupón aplicado: {{ r.ofertaCodigo }} (-{{ r.descuentoAplicado }}%)
+                  Cupón usado: {{ r.ofertaCodigo }} (-{{ r.descuentoAplicado }}%)
                 </small>
               }
 
               @if (r.estado === 'CON_DANOS') {
                 <div class="dano-detalle tabular">
                   <strong>
-                    Daño {{ r.severidadDano }} · Multa:
+                    Daño {{ r.severidadDano }} · Multa aplicada:
                     {{ r.montoSancion | currency: 'MXN' : 'symbol-narrow' }}
                   </strong>
                   <span>{{ r.reporteDanos }}</span>
@@ -233,7 +275,7 @@ import { VehiculoService } from '../../services/vehiculo.service';
                     class="ui-btn ui-btn-sm ui-btn-danger"
                     (click)="abrirModalDano(r)"
                   >
-                    Reportar daños y sancionar
+                    Reportar daño al vehículo
                   </button>
                 </div>
               }
@@ -247,45 +289,46 @@ import { VehiculoService } from '../../services/vehiculo.service';
     @if (rentaADanar(); as rDano) {
       <div class="ui-overlay" (click)="rentaADanar.set(null)">
         <div class="ui-modal" (click)="$event.stopPropagation()">
-          <h3>Reportar daños · Renta #{{ rDano.id }}</h3>
+          <h3>Reportar daño · Renta #{{ rDano.id }}</h3>
           <p class="modal-info">
-            {{ rDano.vehiculoResumen }} · Responsable: <strong>{{ rDano.usuarioNombre }}</strong>
+            Vehículo: <strong>{{ rDano.vehiculoResumen }}</strong><br />
+            Se sancionará a: <strong>{{ rDano.usuarioNombre }}</strong> (no podrá rentar hasta pagar la multa)
           </p>
 
           <form [formGroup]="danoForm" (ngSubmit)="confirmarDano()" class="stack-modal">
             <label class="ui-field">
-              <span>Descripción del daño</span>
+              <span>¿Qué daño sufrió el vehículo?</span>
               <textarea
                 rows="2"
                 formControlName="descripcion"
-                placeholder="Ej. Golpe en defensa trasera / espejo roto"
+                placeholder="Ej. Golpe en defensa trasera o espejo roto"
               ></textarea>
             </label>
 
             <div class="dos-cols">
               <label class="ui-field">
-                <span>Severidad</span>
+                <span>Gravedad del daño</span>
                 <select formControlName="severidad">
-                  <option value="LEVE">Leve ($800)</option>
-                  <option value="MODERADO">Moderado ($2,500)</option>
-                  <option value="GRAVE">Grave ($6,000)</option>
+                  <option value="LEVE">Leve (multa $800)</option>
+                  <option value="MODERADO">Moderado (multa $2,500)</option>
+                  <option value="GRAVE">Grave (multa $6,000)</option>
                 </select>
               </label>
 
               <label class="ui-field">
-                <span>Multa personalizada ($) <em>opcional</em></span>
-                <input type="number" formControlName="montoMulta" min="1" placeholder="Automática" />
+                <span>Otro monto ($) <em>opcional</em></span>
+                <input type="number" formControlName="montoMulta" min="1" placeholder="Usar automático" />
               </label>
             </div>
 
             <label class="ui-field">
-              <span>Estado en que queda el vehículo</span>
+              <span>¿Qué hacer con el vehículo?</span>
               <select formControlName="destinoVehiculo">
                 <option value="TALLER">
-                  Enviar a taller (No disponible hasta repararlo manualmente)
+                  Mandar a taller (queda No disponible hasta repararlo en Vehículos)
                 </option>
                 <option value="DISPONIBLE_CON_AVISO">
-                  Dejar disponible con aviso visible de daño
+                  Dejar disponible para rentar (mostrando aviso de daño)
                 </option>
               </select>
             </label>
@@ -295,7 +338,7 @@ import { VehiculoService } from '../../services/vehiculo.service';
                 Cancelar
               </button>
               <button type="submit" class="ui-btn ui-btn-danger" [disabled]="guardandoDano()">
-                {{ guardandoDano() ? 'Aplicando sanción…' : 'Confirmar daño y sancionar' }}
+                {{ guardandoDano() ? 'Guardando…' : 'Aplicar multa y guardar' }}
               </button>
             </div>
           </form>
@@ -304,57 +347,90 @@ import { VehiculoService } from '../../services/vehiculo.service';
     }
   `,
   styles: `
+    .panel-renta {
+      gap: 0.9rem;
+    }
     .panel-renta h3,
     .historial-top h3 {
-      margin: 0 0 0.5rem;
+      margin: 0;
       font-size: 1.15rem;
     }
     .aviso-inline {
-      padding: 0.6rem 0.8rem;
+      padding: 0.65rem 0.85rem;
       background: var(--alerta-fondo);
       border: 1px solid var(--alerta-borde);
       border-radius: 0.55rem;
       color: var(--alerta-texto);
       font-size: 0.84rem;
     }
+    .alerta-bloqueo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.7rem 0.9rem;
+      background: var(--peligro-fondo);
+      border: 1px solid var(--peligro-borde);
+      border-radius: 0.6rem;
+      color: var(--peligro-texto);
+      font-size: 0.84rem;
+    }
+    .alerta-bloqueo a {
+      color: var(--peligro-texto);
+      font-weight: 700;
+    }
     .renta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 0.85rem;
-      align-items: end;
     }
-    .acciones-form {
+    .barra-confirmacion {
       display: flex;
-      gap: 0.5rem;
       flex-wrap: wrap;
-    }
-    .resumen-sim {
-      margin-top: 0.6rem;
-      padding: 0.85rem 1rem;
-      border-radius: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.8rem;
       background: var(--fondo);
       border: 1px solid var(--borde);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 0.75rem;
+    }
+    .resumen-sim {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
     }
     .resumen-sim span {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--texto-suave);
     }
     .resumen-sim strong {
-      font-size: 1rem;
+      font-size: 1.05rem;
       color: var(--texto);
     }
     .resumen-sim strong.destacado {
       color: var(--primario-oscuro);
-      font-size: 1.12rem;
+      font-size: 1.2rem;
+    }
+    .verde {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--exito-texto);
+      font-weight: 600;
+    }
+    .texto-guia {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--texto-suave);
+    }
+    .btn-grande {
+      padding: 0.7rem 1.4rem;
+      font-size: 0.92rem;
     }
     .historial-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-end;
       flex-wrap: wrap;
       gap: 0.75rem;
     }
@@ -384,6 +460,14 @@ import { VehiculoService } from '../../services/vehiculo.service';
       margin: 0;
       font-size: 0.84rem;
       color: var(--texto-suave);
+    }
+    .nota-tiempo {
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.5rem;
+      background: var(--acento-suave);
+      border: 1px solid var(--acento-borde);
+      color: var(--acento-oscuro);
+      font-size: 0.78rem;
     }
     .detalles-pago {
       display: grid;
@@ -422,8 +506,9 @@ import { VehiculoService } from '../../services/vehiculo.service';
     }
     .modal-info {
       margin: 0.25rem 0 0.85rem;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--texto-suave);
+      line-height: 1.5;
     }
     .stack-modal {
       display: flex;
@@ -455,6 +540,14 @@ export class RentasComponent implements OnInit {
   readonly ofertasActivas = signal<Oferta[]>([]);
   readonly rentas = signal<Renta[]>([]);
   readonly simulacion = signal<SimulacionPlan | null>(null);
+  readonly avisoCupon = signal<string | null>(null);
+  readonly clienteIdActual = signal<number>(0);
+
+  readonly clienteSeleccionadoSancionado = computed(() => {
+    const id = this.clienteIdActual();
+    const u = this.usuarios().find((item) => item.id === id);
+    return u && u.sancionado ? u : null;
+  });
 
   readonly cargando = signal(false);
   readonly contratando = signal(false);
@@ -496,16 +589,32 @@ export class RentasComponent implements OnInit {
     if (qUsuario > 0) {
       this.filtroUsuarioId = qUsuario;
       this.rentaForm.patchValue({ usuarioId: qUsuario });
+      this.clienteIdActual.set(qUsuario);
     }
     this.cargarTodo();
+  }
+
+  alCambiarCliente(): void {
+    this.clienteIdActual.set(Number(this.rentaForm.controls.usuarioId.value || 0));
+  }
+
+  diasRestantes(r: Renta): number {
+    return Math.max(1, r.diaFin - this.ops.diaActual());
   }
 
   cargarTodo(): void {
     this.ops.listarUsuarios().subscribe({
       next: (u) => {
         this.usuarios.set(u);
-        if (this.rentaForm.controls.usuarioId.value === 0 && u.length > 0 && u[0].id) {
-          this.rentaForm.patchValue({ usuarioId: u[0].id });
+        const sel = Number(this.rentaForm.controls.usuarioId.value || 0);
+        if (sel === 0 && u.length > 0) {
+          const preferido = u.find((c) => !c.sancionado) ?? u[0];
+          if (preferido.id) {
+            this.rentaForm.patchValue({ usuarioId: preferido.id });
+            this.clienteIdActual.set(preferido.id);
+          }
+        } else {
+          this.clienteIdActual.set(sel);
         }
       },
       error: (e: Error) => this.notif.mostrarError(e.message),
@@ -547,10 +656,11 @@ export class RentasComponent implements OnInit {
     });
   }
 
-  actualizarSimulacion(mostrarError = false): void {
+  actualizarSimulacion(): void {
     const raw = this.rentaForm.getRawValue();
     const vehiculoId = Number(raw.vehiculoId);
     const dias = Number(raw.dias);
+    this.avisoCupon.set(null);
     if (!vehiculoId || dias < 1) {
       this.simulacion.set(null);
       return;
@@ -567,9 +677,7 @@ export class RentasComponent implements OnInit {
         next: (sim) => this.simulacion.set(sim),
         error: (err: Error) => {
           this.simulacion.set(null);
-          if (mostrarError) {
-            this.notif.mostrarError(err.message);
-          }
+          this.avisoCupon.set(err.message);
         },
       });
   }
@@ -577,11 +685,11 @@ export class RentasComponent implements OnInit {
   contratar(): void {
     const raw = this.rentaForm.getRawValue();
     if (!raw.usuarioId || raw.usuarioId < 1) {
-      this.notif.mostrarError('Selecciona un cliente para la renta.');
+      this.notif.mostrarError('Selecciona un cliente.');
       return;
     }
     if (!raw.vehiculoId || raw.vehiculoId < 1) {
-      this.notif.mostrarError('No hay un vehículo disponible seleccionado.');
+      this.notif.mostrarError('Selecciona un vehículo disponible.');
       return;
     }
     this.contratando.set(true);
@@ -597,9 +705,8 @@ export class RentasComponent implements OnInit {
       .subscribe({
         next: (creada) => {
           this.contratando.set(false);
-          this.simulacion.set(null);
           this.notif.mostrarExito(
-            `Renta #${creada.id} activa hasta el Día #${creada.diaFin}. El vehículo quedó reservado.`
+            `¡Listo! Renta #${creada.id} registrada hasta el Día ${creada.diaFin}.`
           );
           this.cargarTodo();
         },
@@ -611,9 +718,9 @@ export class RentasComponent implements OnInit {
   }
 
   etiquetaEstado(estado: Renta['estado']): string {
-    if (estado === 'ACTIVA') return 'En curso';
-    if (estado === 'FINALIZADA') return 'Finalizada';
-    return 'Con daños';
+    if (estado === 'ACTIVA') return 'En curso (ocupado)';
+    if (estado === 'FINALIZADA') return 'Terminada';
+    return 'Entregado con daños';
   }
 
   abrirModalDano(r: Renta): void {
@@ -647,7 +754,7 @@ export class RentasComponent implements OnInit {
           this.guardandoDano.set(false);
           this.rentaADanar.set(null);
           this.notif.mostrarExito(
-            `Daño registrado y multa de $${actualizada.montoSancion} aplicada al cliente.`
+            `Daño guardado. Se aplicó multa de $${actualizada.montoSancion} a ${actualizada.usuarioNombre}.`
           );
           this.cargarTodo();
         },

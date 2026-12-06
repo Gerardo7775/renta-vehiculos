@@ -75,18 +75,31 @@
 .reloj-bar {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
   background: var(--fondo);
   border: 1px solid var(--borde);
-  padding: 0.3rem 0.5rem;
+  padding: 0.35rem 0.6rem;
   border-radius: 0.7rem;
 }
 
-.reloj-dia {
+.reloj-etiqueta {
+  font-size: 0.76rem;
+  color: var(--texto-suave);
+}
+
+.reloj-sep {
   font-size: 0.82rem;
   font-weight: 700;
+  color: var(--texto-suave);
+}
+
+.reloj-dia {
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--primario-oscuro);
-  padding: 0 0.35rem;
+  background: var(--primario-suave);
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
 }
 
 .reloj-input {

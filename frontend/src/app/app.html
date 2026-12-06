@@ -3,7 +3,7 @@
     <span class="brand-mark">RV</span>
     <div class="brand-text">
       <h1>Renta de Vehículos</h1>
-      <p>Flota · Crédito · Simulador de días y sanciones</p>
+      <p>Panel de rentas, clientes y control de flota</p>
     </div>
   </div>
 
@@ -11,37 +11,34 @@
     <a routerLink="/vehiculos" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: false }">
       Vehículos
     </a>
-    <a routerLink="/rentas" routerLinkActive="activo">Rentas e Historial</a>
-    <a routerLink="/usuarios" routerLinkActive="activo">Usuarios</a>
-    <a routerLink="/ofertas" routerLinkActive="activo">Ofertas</a>
+    <a routerLink="/rentas" routerLinkActive="activo">Rentar / Historial</a>
+    <a routerLink="/usuarios" routerLinkActive="activo">Clientes</a>
+    <a routerLink="/ofertas" routerLinkActive="activo">Cupones</a>
   </nav>
 
-  <div class="reloj-bar" aria-label="Simulador de días">
-    <span class="reloj-dia tabular">Día #{{ diaActual() }}</span>
-    <button
-      type="button"
-      class="reloj-btn"
-      [disabled]="avanzando()"
-      title="Avanzar 1 día simulado"
-      (click)="avanzar(1)"
-    >
-      +1d
-    </button>
+  <div
+    class="reloj-bar"
+    title="Avanza los días para que las rentas en curso cumplan su plazo y los vehículos vuelvan a estar disponibles"
+  >
+    <span class="reloj-etiqueta">Calendario:</span>
+    <strong class="reloj-dia tabular">Día {{ diaActual() }}</strong>
+    <span class="reloj-sep">+</span>
     <input
       type="number"
       class="reloj-input tabular"
       min="1"
       max="365"
       [(ngModel)]="diasPersonalizados"
-      aria-label="Días a avanzar"
+      aria-label="Cantidad de días a avanzar"
     />
+    <span class="reloj-etiqueta">día(s)</span>
     <button
       type="button"
       class="reloj-btn reloj-btn-acento"
       [disabled]="avanzando()"
       (click)="avanzar(diasPersonalizados)"
     >
-      {{ avanzando() ? '…' : 'Avanzar' }}
+      {{ avanzando() ? 'Avanzando…' : 'Avanzar' }}
     </button>
   </div>
 </header>

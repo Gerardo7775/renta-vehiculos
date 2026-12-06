@@ -13,12 +13,12 @@ import { OperacionesService } from '../../services/operaciones.service';
     <section class="ui-page">
       <header class="ui-header">
         <div>
-          <h2>Usuarios y Crédito</h2>
-          <p class="ui-sub">Gestiona clientes, saldo disponible, línea de crédito y sanciones.</p>
+          <h2>Clientes</h2>
+          <p class="ui-sub">Consulta el dinero disponible de cada cliente, su crédito a meses o paga sus multas por daños.</p>
         </div>
         <div class="ui-actions">
           <button type="button" class="ui-btn ui-btn-primary" (click)="abrirNuevo()">
-            Nuevo usuario
+            Nuevo cliente
           </button>
         </div>
       </header>
@@ -52,11 +52,11 @@ import { OperacionesService } from '../../services/operaciones.service';
 
               <div class="metricas tabular">
                 <div>
-                  <span>Saldo contado</span>
+                  <span>Saldo (pago contado)</span>
                   <strong>{{ u.saldoCredito | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</strong>
                 </div>
                 <div>
-                  <span>Crédito disp.</span>
+                  <span>Crédito disp. (a meses)</span>
                   <strong>
                     {{ (u.creditoDisponible ?? 0) | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
                   </strong>
@@ -65,8 +65,8 @@ import { OperacionesService } from '../../services/operaciones.service';
 
               @if (u.sancionado) {
                 <div class="sancion-box tabular">
-                  <strong>Multa pendiente: {{ u.multaPendiente | currency: 'MXN' : 'symbol-narrow' }}</strong>
-                  <span>{{ u.motivoSancion || 'Sanción por daños a unidad' }}</span>
+                  <strong>Multa por pagar: {{ u.multaPendiente | currency: 'MXN' : 'symbol-narrow' }}</strong>
+                  <span>Motivo: {{ u.motivoSancion || 'Daños al vehículo' }} · No puede rentar hasta pagarla.</span>
                 </div>
               }
 

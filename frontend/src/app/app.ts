@@ -17,7 +17,7 @@ export class App implements OnInit {
   readonly notificacion = this.notificaciones.notificacion;
   readonly diaActual = this.operaciones.diaActual;
   readonly avanzando = signal(false);
-  diasPersonalizados = 5;
+  diasPersonalizados = 1;
 
   ngOnInit(): void {
     this.operaciones.cargarReloj();
