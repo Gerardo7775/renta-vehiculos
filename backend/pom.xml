@@ -15,6 +15,7 @@
 	<description>API REST de Renta de Vehiculos - Proyecto Final POO (Spring Boot + SQLite JDBC)</description>
 	<properties>
 		<java.version>17</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -40,6 +41,19 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<configuration>
+					<outputDirectory>${project.basedir}/javadoc</outputDirectory>
+					<encoding>UTF-8</encoding>
+					<charset>UTF-8</charset>
+					<docencoding>UTF-8</docencoding>
+					<windowtitle>API Renta de Vehículos - Javadoc</windowtitle>
+					<doctitle>Sistema de Renta de Vehículos (POO + Spring Boot + SQLite JDBC)</doctitle>
+					<doclint>syntax,reference</doclint>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controlador REST del catálogo de ofertas y cupones de descuento ({@code /api/ofertas}).
+ */
 @RestController
 @RequestMapping("/api/ofertas")
 @CrossOrigin(origins = "*")

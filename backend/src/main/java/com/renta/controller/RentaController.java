@@ -10,11 +10,15 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controlador REST para simulación financiera, contratación de rentas, historial y reporte de daños ({@code /api/rentas}).
+ */
 @RestController
 @RequestMapping("/api/rentas")
 @CrossOrigin(origins = "*")
 public class RentaController {
 
+    /** Datos de entrada para contratar una nueva renta. */
     public record SolicitudRentaDto(
             int usuarioId,
             int vehiculoId,
@@ -24,6 +28,7 @@ public class RentaController {
             Integer plazosMeses
     ) {}
 
+    /** Datos de entrada para reportar daños y sancionar al cliente responsable. */
     public record ReporteDanoDto(
             String descripcion,
             String severidad,

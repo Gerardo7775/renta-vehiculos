@@ -1,7 +1,11 @@
 package com.renta.model;
 
 /**
- * Usuario cliente que realiza rentas de vehículos (Encapsulamiento y validaciones de estado).
+ * Entidad cliente que contrata rentas de vehículos.
+ * <p>
+ * <b>Encapsulamiento:</b> atributos privados, constructores sobrecargados y validaciones
+ * de correo, licencia, saldo disponible, línea de crédito y estado de sanción.
+ * </p>
  */
 public class Usuario {
 

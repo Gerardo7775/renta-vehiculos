@@ -43,8 +43,9 @@ npm install
 npm start
 ```
 
-### 3. Pruebas automatizadas
+### 3. Pruebas automatizadas y Javadoc
 ```powershell
 cd backend
 .\mvnw.cmd test
+.\mvnw.cmd javadoc:javadoc   # Genera backend/javadoc/apidocs/index.html
 ```

@@ -10,11 +10,15 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Controlador REST para administración de clientes, recargas de saldo y pago de sanciones ({@code /api/usuarios}).
+ */
 @RestController
 @RequestMapping("/api/usuarios")
 @CrossOrigin(origins = "*")
 public class UsuarioController {
 
+    /** DTO inmutable para abonos de saldo. */
     public record RecargaDto(double monto) {}
 
     private final IRepositorio<Usuario> repoUsuarios;

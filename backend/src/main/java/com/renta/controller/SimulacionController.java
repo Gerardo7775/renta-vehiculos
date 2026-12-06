@@ -6,6 +6,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+/**
+ * Controlador REST del reloj simulado del sistema ({@code /api/simulacion}).
+ */
 @RestController
 @RequestMapping("/api/simulacion")
 @CrossOrigin(origins = "*")

@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Persistencia JDBC SQLite para usuarios (reutiliza IRepositorio<T>).
+ * Repositorio JDBC SQLite para entidades {@link Usuario} (implementa {@link IRepositorio}).
  */
 @Repository
 public class UsuarioRepository implements IRepositorio<Usuario> {

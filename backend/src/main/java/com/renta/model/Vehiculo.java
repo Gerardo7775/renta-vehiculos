@@ -4,8 +4,18 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 /**
- * Clase base abstracta de la jerarquía de vehículos (Abstracción + Encapsulamiento).
- * Jackson usa el campo "tipo" del JSON para instanciar la subclase concreta.
+ * Entidad base abstracta para cualquier unidad de la flota.
+ * <p>
+ * <b>Pilares POO aplicados:</b>
+ * </p>
+ * <ul>
+ *   <li><b>Abstracción:</b> define la estructura común y el contrato {@link #calcularCostoRenta(int)} sin permitir instancias directas.</li>
+ *   <li><b>Encapsulamiento:</b> atributos {@code private}, tres constructores sobrecargados y setters con validación de invariantes.</li>
+ *   <li><b>Polimorfismo:</b> combina polimorfismo dinámico (método abstracto sobreescrito en subclases) y estático (sobrecarga con descuento).</li>
+ * </ul>
+ *
+ * @see Automovil
+ * @see Motocicleta
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -33,12 +43,23 @@ public abstract class Vehiculo {
     private boolean danado;
     private String notasDano;
 
-    // ---------- Constructores sobrecargados ----------
+    // ---------- Constructores sobrecargados (Polimorfismo estático) ----------
 
+    /** Constructor sin argumentos requerido por Jackson; marca la unidad como disponible por defecto. */
     protected Vehiculo() {
         this.disponible = true;
     }
 
+    /**
+     * Inicializa los atributos comunes validando su estado mediante setters.
+     *
+     * @param marca        fabricante del vehículo (no vacío)
+     * @param modelo       nombre del modelo (no vacío)
+     * @param anio         año modelo entre {@value #ANIO_MINIMO} y {@value #ANIO_MAXIMO}
+     * @param tarifaDiaria costo base por día mayor a 0
+     * @param disponible   {@code true} si puede rentarse inmediatamente
+     * @throws IllegalArgumentException si algún parámetro incumple las reglas de dominio
+     */
     protected Vehiculo(String marca, String modelo, int anio, double tarifaDiaria, boolean disponible) {
         setMarca(marca);
         setModelo(modelo);
@@ -47,6 +68,16 @@ public abstract class Vehiculo {
         this.disponible = disponible;
     }
 
+    /**
+     * Inicializa un vehículo ya persistido con su identificador de base de datos.
+     *
+     * @param id           identificador primario
+     * @param marca        fabricante del vehículo
+     * @param modelo       nombre del modelo
+     * @param anio         año modelo
+     * @param tarifaDiaria costo base por día
+     * @param disponible   estado de disponibilidad
+     */
     protected Vehiculo(int id, String marca, String modelo, int anio, double tarifaDiaria, boolean disponible) {
         this(marca, modelo, anio, tarifaDiaria, disponible);
         this.id = id;
@@ -54,10 +85,25 @@ public abstract class Vehiculo {
 
     // ---------- Polimorfismo ----------
 
-    /** Método abstracto: cada subclase define su propia regla de cobro (sobreescritura). */
+    /**
+     * Calcula el costo total de renta según las reglas propias de cada tipo de vehículo
+     * (<b>Polimorfismo dinámico por sobreescritura</b>).
+     *
+     * @param dias cantidad de días a rentar (mayor a 0)
+     * @return monto total calculado antes de cupones promocionales
+     * @throws IllegalArgumentException si {@code dias <= 0}
+     */
     public abstract double calcularCostoRenta(int dias);
 
-    /** Sobrecarga de método (polimorfismo estático): costo con porcentaje de descuento. */
+    /**
+     * Calcula el costo de renta aplicando un porcentaje de descuento sobre la tarifa polimórfica
+     * (<b>Polimorfismo estático por sobrecarga de métodos</b>).
+     *
+     * @param dias                cantidad de días a rentar (mayor a 0)
+     * @param porcentajeDescuento descuento entre {@value #DESCUENTO_MINIMO}% y {@value #DESCUENTO_MAXIMO}%
+     * @return monto final con descuento aplicado
+     * @throws IllegalArgumentException si los días o el porcentaje están fuera de rango
+     */
     public double calcularCostoRenta(int dias, double porcentajeDescuento) {
         if (porcentajeDescuento < DESCUENTO_MINIMO || porcentajeDescuento > DESCUENTO_MAXIMO) {
             throw new IllegalArgumentException("El descuento debe estar entre 0% y 50%.");
@@ -67,8 +113,9 @@ public abstract class Vehiculo {
     }
 
     /**
-     * Valida el estado completo del objeto antes de persistirlo (Template Method).
-     * Necesario porque Jackson usa el constructor vacío y puede omitir campos del JSON.
+     * Verifica la integridad completa del objeto antes de guardarlo en SQLite (patrón <i>Template Method</i>).
+     *
+     * @throws IllegalArgumentException si algún atributo común o específico es inválido
      */
     public final void validar() {
         setMarca(marca);
@@ -78,7 +125,7 @@ public abstract class Vehiculo {
         validarAtributosEspecificos();
     }
 
-    /** Cada subclase valida sus atributos propios. */
+    /** Gancho abstracto para que cada subclase valide sus propios atributos encapsulados. */
     protected abstract void validarAtributosEspecificos();
 
     // ---------- Getters y Setters con validaciones (Encapsulamiento) ----------

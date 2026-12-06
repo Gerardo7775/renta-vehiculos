@@ -16,7 +16,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lógica de negocio centralizada para rentas, simulación de crédito, avance de días y sanciones.
+ * Servicio de dominio que concentra las reglas de negocio de rentas, crédito, reloj simulado y sanciones.
+ * <p>
+ * <b>Consumo de Polimorfismo:</b> invoca {@link Vehiculo#calcularCostoRenta(int)} y su sobrecarga
+ * {@link Vehiculo#calcularCostoRenta(int, double)} sobre referencias de tipo {@link Vehiculo},
+ * delegando en tiempo de ejecución la fórmula concreta de {@code Automovil} o {@code Motocicleta}.
+ * </p>
  */
 @Service
 public class RentaService {
@@ -46,7 +51,14 @@ public class RentaService {
     }
 
     /**
-     * Simula el costo de renta aplicando polimorfismo (Vehiculo), oferta y plan de crédito opcional.
+     * Simula el costo de renta aplicando polimorfismo ({@link Vehiculo}), cupón y financiamiento opcional.
+     *
+     * @param vehiculoId    ID del vehículo a cotizar
+     * @param dias          días de renta solicitados
+     * @param ofertaCodigo  código promocional opcional
+     * @param modalidadPago {@code CONTADO} o {@code CREDITO}
+     * @param plazosMeses   mensualidades (3, 6 o 12) cuando es a crédito
+     * @return mapa con subtotal, descuento, interés, total y mensualidad
      */
     public Map<String, Object> simularRenta(int vehiculoId, int dias, String ofertaCodigo,
                                             String modalidadPago, Integer plazosMeses) {
@@ -79,7 +91,15 @@ public class RentaService {
     }
 
     /**
-     * Crea una renta activa: valida usuario/vehículo/crédito, descuenta saldo o cupo y bloquea el vehículo.
+     * Registra una nueva renta activa validando sanciones, disponibilidad y saldo/crédito del cliente.
+     *
+     * @param usuarioId     ID del cliente
+     * @param vehiculoId    ID del vehículo disponible
+     * @param dias          duración en días
+     * @param ofertaCodigo  cupón promocional opcional
+     * @param modalidadPago {@code CONTADO} o {@code CREDITO}
+     * @param plazosMeses   plazo en meses si aplica crédito
+     * @return entidad {@link Renta} persistida en estado {@code ACTIVA}
      */
     public Renta crearRenta(int usuarioId, int vehiculoId, int dias, String ofertaCodigo,
                             String modalidadPago, Integer plazosMeses) {
@@ -123,7 +143,11 @@ public class RentaService {
     }
 
     /**
-     * Avanza el reloj simulado N días, finaliza rentas vencidas y libera sus vehículos.
+     * Avanza el reloj simulado {@code dias} unidades, recorre con un ciclo {@code for} las rentas
+     * vencidas para finalizarlas y vuelve a marcar sus vehículos como disponibles.
+     *
+     * @param dias cantidad de días a avanzar (1 a 365)
+     * @return resumen con el nuevo día actual y las rentas liberadas
      */
     public Map<String, Object> avanzarDias(int dias) {
         if (dias <= 0 || dias > 365) {
@@ -150,7 +174,14 @@ public class RentaService {
     }
 
     /**
-     * Reporta un daño en una renta, sanciona al usuario y define si el vehículo queda en taller o disponible con aviso.
+     * Registra daños sobre una renta, sanciona al cliente con multa y define si la unidad pasa a taller.
+     *
+     * @param rentaId            ID de la renta afectada
+     * @param descripcion        detalle del daño sufrido
+     * @param severidad          {@code LEVE}, {@code MODERADO} o {@code GRAVE}
+     * @param montoMultaOpcional monto manual opcional (si es nulo usa tabulador por severidad)
+     * @param dejarEnTaller      {@code true} para inhabilitar el vehículo; {@code false} para dejarlo disponible con aviso
+     * @return renta actualizada en estado {@code CON_DANOS}
      */
     public Renta reportarDanos(int rentaId, String descripcion, String severidad,
                                Double montoMultaOpcional, boolean dejarEnTaller) {

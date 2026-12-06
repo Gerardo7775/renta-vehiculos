@@ -1,7 +1,9 @@
 package com.renta.model;
 
 /**
- * Registro de renta en el historial: vincula usuario, vehículo, pago/crédito, días simulados y daños.
+ * Transacción de renta que relaciona a un {@link Usuario} con un {@link Vehiculo},
+ * almacenando el desglose financiero (contado o crédito), el periodo en días simulados
+ * y posibles reportes de daños con multa.
  */
 public class Renta {
 

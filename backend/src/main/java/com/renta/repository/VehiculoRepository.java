@@ -20,7 +20,12 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Persistencia de vehículos en SQLite mediante JDBC puro (single-table inheritance con columna "tipo").
+ * Repositorio JDBC SQLite que implementa {@link IRepositorio} para la jerarquía {@link Vehiculo}.
+ * <p>
+ * Utiliza estrategia de herencia <i>Single-Table</i> con columna discriminadora {@code tipo}
+ * ({@code AUTOMOVIL} / {@code MOTOCICLETA}), consultas parametrizadas ({@link PreparedStatement})
+ * y reconstrucción polimórfica mediante {@code switch}.
+ * </p>
  */
 @Repository
 public class VehiculoRepository implements IRepositorio<Vehiculo> {

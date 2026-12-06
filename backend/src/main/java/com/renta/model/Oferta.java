@@ -1,7 +1,10 @@
 package com.renta.model;
 
 /**
- * Oferta / cupón de descuento aplicable al cálculo polimórfico de rentas.
+ * Cupón promocional con porcentaje de descuento y mínimo de días requeridos.
+ * <p>
+ * Su descuento alimenta la sobrecarga {@link Vehiculo#calcularCostoRenta(int, double)}.
+ * </p>
  */
 public class Oferta {
 

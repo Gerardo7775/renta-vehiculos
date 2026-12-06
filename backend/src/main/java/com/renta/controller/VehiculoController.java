@@ -24,7 +24,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * API REST CRUD de vehículos + cotizador polimórfico. CORS abierto para el frontend Angular.
+ * Controlador REST del catálogo de vehículos ({@code /api/vehiculos}).
+ * <p>
+ * Recibe e inyecta la abstracción {@link IRepositorio} y expone el cotizador que demuestra
+ * tanto la sobreescritura polimórfica como la sobrecarga con descuento de {@link Vehiculo}.
+ * </p>
  */
 @RestController
 @RequestMapping("/api/vehiculos")
