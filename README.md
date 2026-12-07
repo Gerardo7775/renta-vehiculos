@@ -49,3 +49,9 @@ cd backend
 .\mvnw.cmd test
 .\mvnw.cmd javadoc:javadoc   # Genera backend/javadoc/apidocs/index.html
 ```
+
+## Documentación completa
+
+- [Manual 1 · Instalación, Configuración y Ejecución](docs/MANUAL_INSTALACION.md) *(requisitos, JDK 17, guías para VS Code, IntelliJ IDEA y NetBeans, solución de errores)*
+- [Manual 2 · Funcionamiento y Lógica del Sistema](docs/MANUAL_FUNCIONAMIENTO.md) *(arquitectura, pilares POO, fórmulas, base de datos SQLite, catálogo API REST y guion de demo)*
+- [Javadoc HTML del Backend](backend/javadoc/apidocs/index.html)
